@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office English — Part 3 (R/W) Interactive Trainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pastel: {
+              50: '#f4f9ff',
+              100: '#e6f2ff',
+              200: '#cce4ff',
+              300: '#a3cfff',
+              400: '#70b2ff',
+              500: '#3b8ef5',
+              600: '#2570d6',
+              700: '#1d58ad',
+              800: '#1b498c',
+              900: '#1b3f74',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth subtle transitions for study cards and progress bars */
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .underlined-target {
+      text-decoration: underline;
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 4px;
+      text-decoration-color: #2570d6;
+      font-weight: 700;
+      color: #1b3f74;
+      background-color: #e6f2ff;
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.35rem;
+    }
+    /* Custom scrollbar for clean reading */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f4f9ff;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b8d8ff;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8abdf8;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-pastel-50 via-white to-pastel-100 text-slate-800 min-h-screen font-sans antialiased selection:bg-pastel-200 selection:text-pastel-900">
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-7">
+    <!-- Top Header Bar -->
+    <header class="bg-white/90 backdrop-blur border border-pastel-200 rounded-2xl shadow-sm p-4 sm:p-6 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pastel-100 text-pastel-700 text-xs font-semibold tracking-wide uppercase mb-2">
+            <span>Office English • Part 3</span>
+            <span>•</span>
+            <span>32 Questions</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Right (R) or Wrong (W) Usage Trainer
+          </h1>
+          <p class="text-sm text-slate-600 mt-1">
+            Decide whether each underlined word or phrase is used correctly (<strong class="text-emerald-700">R</strong>) or incorrectly (<strong class="text-rose-700">W</strong>) in context.
+          </p>
+        </div>
+
+        <!-- Utility Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-fullscreen"
+            type="button"
+            onclick="toggleFullscreen()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastel-50 hover:bg-pastel-100 text-pastel-800 border border-pastel-200 transition cursor-pointer"
+            title="Toggle Fullscreen"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span id="fullscreen-label">Fullscreen</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="shuffleCurrentQueue()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastel-50 hover:bg-pastel-100 text-pastel-800 border border-pastel-200 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Shuffle</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="confirmResetScope()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Reset Progress</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dashboard Stats Grid -->
+      <div id="dashboard-stats" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5 pt-5 border-t border-pastel-100"></div>
+
+      <!-- Overall Progress Bar -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+          <span id="progress-label">Overall Completion Progress</span>
+          <span id="progress-percent" class="text-pastel-700">0%</span>
+        </div>
+        <div class="w-full h-3 bg-pastel-100 rounded-full overflow-hidden border border-pastel-200/70">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-pastel-400 to-pastel-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Controls: Mode Tabs & Exercise Filter -->
+    <section class="bg-white/90 backdrop-blur border border-pastel-200 rounded-2xl shadow-sm p-4 mb-5 space-y-4">
+      <!-- Mode Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Study Modes">
+          <button
+            type="button"
+            data-mode="practice"
+            onclick="setMode('practice')"
+            class="mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            1. Practice Mode
+          </button>
+          <button
+            type="button"
+            data-mode="test"
+            onclick="setMode('test')"
+            class="mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            2. Test Mode
+          </button>
+          <button
+            type="button"
+            data-mode="mistakes"
+            onclick="setMode('mistakes')"
+            class="mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-2"
+          >
+            <span>3. Review Mistakes</span>
+            <span id="mistakes-badge" class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-extrabold">0</span>
+          </button>
+          <button
+            type="button"
+            data-mode="all-answers"
+            onclick="setMode('all-answers')"
+            class="mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-2"
+          >
+            <span>All 32 Study Sheet</span>
+          </button>
+        </div>
+
+        <!-- Bookmarked Quick Filter Toggle -->
+        <button
+          type="button"
+          id="btn-bookmarked-filter"
+          onclick="toggleBookmarkedOnly()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span id="bookmark-filter-label">Bookmarks (0)</span>
+        </button>
+      </div>
+
+      <!-- Exercise Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-pastel-100">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Exercise Scope:</span>
+        <button type="button" data-ex="ALL" onclick="setExercise('ALL')" class="ex-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          All Exercises (32)
+        </button>
+        <button type="button" data-ex="EX1" onclick="setExercise('EX1')" class="ex-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Ex 1: Office Furniture (8)
+        </button>
+        <button type="button" data-ex="EX3" onclick="setExercise('EX3')" class="ex-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Ex 3: Visitors &amp; Introductions (12)
+        </button>
+        <button type="button" data-ex="EX4" onclick="setExercise('EX4')" class="ex-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Ex 4: Business Letters (6)
+        </button>
+        <button type="button" data-ex="EX7" onclick="setExercise('EX7')" class="ex-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Ex 7: Business Growth (6)
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="workspace" class="fade-in"></main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * OFFICE ENGLISH PART 3 (R/W) — COMPLETE 32-QUESTION DATASET
+     * Preserves original sentences, underlined targets, and official answer keys.
+     * Includes B1-B2 English explanations, natural Vietnamese explanations,
+     * corrected sentences for W items, and notes on unusual source sentences.
+     * =========================================================================
+     */
+    const QUESTIONS = [
+      // EXERCISE 1: Office Furniture (8 questions -> IDs 1 to 8)
+      {
+        id: 1,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 1,
+        before: "Check out these new ",
+        target: "DESKS",
+        after: ".",
+        answer: "R",
+        enExplanation: "\"Desks\" is used correctly in the plural to talk about office tables where people work or use computers.",
+        viExplanation: "Từ \"DESKS\" (những chiếc bàn làm việc) được dùng đúng ngữ cảnh khi nói về các bàn làm việc mới.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 2,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 2,
+        before: "Store these files in that ",
+        target: "OFFICE CHAIR",
+        after: ".",
+        answer: "W",
+        enExplanation: "An office chair is for sitting, not for storing files. A filing cabinet or drawer is used to store files.",
+        viExplanation: "Ghế văn phòng (OFFICE CHAIR) dùng để ngồi, không dùng để cất tài liệu/hồ sơ. Muốn lưu hồ sơ thì dùng tủ hồ sơ (filing cabinet) hoặc ngăn kéo.",
+        correctedSentence: "Store these files in that filing cabinet.",
+        unusualNote: null
+      },
+      {
+        id: 3,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 3,
+        before: "My ",
+        target: "OFFICE DESK",
+        after: " is uncomfortable to sit in.",
+        answer: "W",
+        enExplanation: "A desk is a table you work at, whereas a chair is what you sit in. \"Office chair\" fits the context better.",
+        viExplanation: "Bàn làm việc (OFFICE DESK) là nơi đặt máy tính, giấy tờ để làm việc, còn vật để ngồi là ghế (chair). Dùng \"office chair\" mới hợp lý.",
+        correctedSentence: "My office chair is uncomfortable to sit in.",
+        unusualNote: null
+      },
+      {
+        id: 4,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 4,
+        before: "Hang your jacket on the ",
+        target: "COAT RACK",
+        after: ".",
+        answer: "R",
+        enExplanation: "A coat rack is a stand or hooks designed for hanging coats, jackets, or hats.",
+        viExplanation: "Giá treo áo khoác (COAT RACK) đúng là nơi để treo áo khoác hoặc mũ.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 5,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 5,
+        before: "This is my great-grandfather's desk. It's very ",
+        target: "MODERN",
+        after: ".",
+        answer: "W",
+        enExplanation: "Something belonging to a great-grandfather is old, antique, or traditional—not modern.",
+        viExplanation: "Đồ của cụ cố (great-grandfather) thì phải cũ, cổ hoặc truyền thống, không thể gọi là hiện đại (MODERN).",
+        correctedSentence: "This is my great-grandfather's desk. It's very old / antique.",
+        unusualNote: null
+      },
+      {
+        id: 6,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 6,
+        before: "You organize folders in a ",
+        target: "FILING CABINET",
+        after: ".",
+        answer: "R",
+        enExplanation: "A filing cabinet is specifically used in offices to store and organize folders and documents neatly.",
+        viExplanation: "Tủ đựng hồ sơ (FILING CABINET) đúng chức năng dùng để sắp xếp, lưu trữ các bìa hồ sơ.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 7,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 7,
+        before: "The shoes ",
+        target: "COME IN",
+        after: " black and brown.",
+        answer: "R",
+        enExplanation: "\"Come in\" is commonly used for products to mean they are available in particular colors, sizes, or styles.",
+        viExplanation: "Cụm \"COME IN\" thường dùng cho sản phẩm để chỉ có sẵn các màu sắc, kích cỡ hoặc kiểu dáng nhất định (ở đây là đen và nâu).",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 8,
+        exercise: "EX1",
+        exerciseTitle: "Exercise 1 – Office Furniture",
+        localNumber: 8,
+        before: "This ",
+        target: "SHELF",
+        after: " has six drawers and a matching chair.",
+        answer: "W",
+        enExplanation: "A shelf is a flat board attached to a wall or frame; it does not normally have six drawers and a matching chair like a desk set.",
+        viExplanation: "Kệ (SHELF) thường chỉ là mặt phẳng/giá đỡ để đồ, không có sáu ngăn kéo và ghế đi kèm như một bộ bàn làm việc.",
+        correctedSentence: "This desk has six drawers and a matching chair.",
+        unusualNote: null
+      },
+
+      // EXERCISE 3: Visitors & Introductions (12 questions -> IDs 9 to 20)
+      {
+        id: 9,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 1,
+        before: "Visitors must ",
+        target: "EXPLAIN",
+        after: " with their name and the reason for the visit.",
+        answer: "W",
+        enExplanation: "\"Explain with their name...\" is unnatural here; visitors normally state or give their name and purpose, or sign in.",
+        viExplanation: "Cấu trúc \"EXPLAIN with their name...\" không tự nhiên. Khi đến thăm, khách thường cung cấp/nêu tên và lý do (give/state their name and the reason for the visit).",
+        correctedSentence: "Visitors must give their name and the reason for the visit.",
+        unusualNote: null
+      },
+      {
+        id: 10,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 2,
+        before: "Allison ",
+        target: "MET",
+        after: " her friends at the cafe at 4 o'clock.",
+        answer: "R",
+        enExplanation: "\"Met\" (past tense of meet) is used naturally for arranging to see friends at a specific place and time.",
+        viExplanation: "Động từ \"MET\" (quá khứ của meet) dùng đúng khi hẹn gặp bạn bè tại một địa điểm và thời điểm cụ thể.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 11,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 3,
+        before: "The strangers made ",
+        target: "SMALL TALK",
+        after: " while waiting for the train.",
+        answer: "R",
+        enExplanation: "\"Small talk\" means polite, casual conversation about everyday topics—typical when waiting with strangers.",
+        viExplanation: "\"SMALL TALK\" là chuyện xã giao, trò chuyện nhẹ nhàng về những chủ đề thường ngày—rất phù hợp khi chờ tàu cùng người lạ.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 12,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 4,
+        before: "The meeting began with ",
+        target: "TITLES",
+        after: " between the owners.",
+        answer: "W",
+        enExplanation: "A meeting begins with greetings, introductions, or opening remarks, not \"titles between the owners.\"",
+        viExplanation: "Cuộc họp thường mở đầu bằng lời chào hỏi hoặc giới thiệu, chứ không phải \"TITLES between the owners\" (các chức danh giữa các chủ sở hữu).",
+        correctedSentence: "The meeting began with introductions between the owners.",
+        unusualNote: null
+      },
+      {
+        id: 13,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 5,
+        before: "Tom ",
+        target: "INTRODUCED",
+        after: " that all guests need a pass.",
+        answer: "W",
+        enExplanation: "\"Introduce\" is not normally followed by a \"that\"-clause to announce a rule; words like \"explained,\" \"mentioned,\" or \"stated\" fit better.",
+        viExplanation: "Động từ \"INTRODUCED\" không dùng theo kiểu \"introduced that + mệnh đề\" để thông báo quy định. Các từ như \"explained\" hoặc \"mentioned\" sẽ phù hợp hơn.",
+        correctedSentence: "Tom explained that all guests need a pass.",
+        unusualNote: null
+      },
+      {
+        id: 14,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 6,
+        before: "Barbara ",
+        target: "GREETED",
+        after: " the guest by smiling and saying hello.",
+        answer: "R",
+        enExplanation: "\"Greeted\" means welcoming someone politely with words or a gesture such as smiling and saying hello.",
+        viExplanation: "\"GREETED\" nghĩa là chào đón ai đó một cách lịch sự bằng lời nói hoặc cử chỉ như mỉm cười và nói xin chào.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 15,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 7,
+        before: "Make guests feel ",
+        target: "WELCOME",
+        after: " by smiling at them.",
+        answer: "R",
+        enExplanation: "\"Feel welcome\" is a natural collocation meaning to feel comfortable, accepted, and glad to be there.",
+        viExplanation: "Cụm \"feel WELCOME\" rất tự nhiên, mang nghĩa cảm thấy được chào đón, thoải mái và dễ chịu.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 16,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 8,
+        before: "Robert ",
+        target: "SIGNED",
+        after: " in Mr. Smith to Mr. Howard.",
+        answer: "W",
+        enExplanation: "To \"sign in\" a visitor means registering their arrival at reception, not \"signing in someone to another person.\"",
+        viExplanation: "Cụm \"sign in\" (cho khách ký tên đăng ký vào) không dùng theo kiểu \"SIGNED in Mr. Smith to Mr. Howard\". Nếu muốn nói giới thiệu người này với người kia thì dùng \"introduced\".",
+        correctedSentence: "Robert introduced Mr. Smith to Mr. Howard.",
+        unusualNote: null
+      },
+      {
+        id: 17,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 9,
+        before: "Speak slowly and clearly during your ",
+        target: "INTRODUCTION",
+        after: ".",
+        answer: "R",
+        enExplanation: "\"Introduction\" refers to presenting yourself or a topic at the start, where speaking clearly helps people follow.",
+        viExplanation: "\"INTRODUCTION\" là phần giới thiệu bản thân hoặc mở đầu, nói chậm và rõ ràng sẽ giúp người nghe dễ theo dõi.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 18,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 10,
+        before: "",
+        target: "SMALL TALK",
+        after: " guests with general questions.",
+        answer: "W",
+        enExplanation: "\"Small talk\" is a noun phrase (as in \"make small talk\"), not a verb used directly with an object like \"small talk guests.\"",
+        viExplanation: "\"SMALL TALK\" là cụm danh từ (thường đi với \"make small talk\"), không dùng như một động từ trực tiếp tác động lên tân ngữ \"guests\".",
+        correctedSentence: "Make small talk with guests by asking general questions.",
+        unusualNote: null
+      },
+      {
+        id: 19,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 11,
+        before: "Sam forgot to give Mr. Avery a ",
+        target: "VISITOR'S PASS",
+        after: " when he clicked.",
+        answer: "W",
+        enExplanation: "Although \"visitor's pass\" is a real item, the sentence ending \"when he clicked\" makes the context unclear and awkward.",
+        viExplanation: "Dù \"VISITOR'S PASS\" (thẻ khách) là từ có thật, nhưng vế \"when he clicked\" làm ngữ cảnh thiếu rõ ràng và gượng gạo nên đáp án là W.",
+        correctedSentence: "Sam forgot to give Mr. Avery a visitor's pass when he arrived.",
+        unusualNote: "Unusual source phrasing: the ending \"when he clicked\" is unclear in this context."
+      },
+      {
+        id: 20,
+        exercise: "EX3",
+        exerciseTitle: "Exercise 3 – Visitors & Introductions",
+        localNumber: 12,
+        before: "A ",
+        target: "FRIENDLY TITLE",
+        after: " can make a great first impression.",
+        answer: "R",
+        enExplanation: "According to the answer key, this is marked R (suggesting a warm, approachable form of address or title helps create a positive first impression).",
+        viExplanation: "Theo đáp án gốc của đề, câu này được đánh R (hàm ý cách xưng hô/danh xưng thân thiện có thể tạo ấn tượng ban đầu tốt).",
+        correctedSentence: null,
+        unusualNote: "Source note: marked R in the answer key, though \"friendly title\" is somewhat unusual in standard business English."
+      },
+
+      // EXERCISE 4: Business Letters (6 questions -> IDs 21 to 26)
+      {
+        id: 21,
+        exercise: "EX4",
+        exerciseTitle: "Exercise 4 – Business Letters",
+        localNumber: 1,
+        before: "The ",
+        target: "RECIPIENT",
+        after: " opens a letter.",
+        answer: "R",
+        enExplanation: "Marked R in the answer key; a recipient is the person who receives a letter, even though the sentence describes an action rather than giving a strict definition.",
+        viExplanation: "Đáp án gốc đánh R; \"RECIPIENT\" là người nhận thư, dù câu này đang mô tả hành động mở thư chứ không phải định nghĩa trực tiếp.",
+        correctedSentence: null,
+        unusualNote: "Source note: marked R in the key, though it describes an action of receiving/opening rather than a direct definition."
+      },
+      {
+        id: 22,
+        exercise: "EX4",
+        exerciseTitle: "Exercise 4 – Business Letters",
+        localNumber: 2,
+        before: "The ",
+        target: "BODY",
+        after: " goes on the envelope.",
+        answer: "W",
+        enExplanation: "The body is the main text/message inside a letter, not something written on the outside of an envelope (which holds the address).",
+        viExplanation: "Phần thân thư (BODY) là nội dung chính bên trong bức thư, không nằm trên phong bì (envelope thường ghi địa chỉ người gửi/người nhận).",
+        correctedSentence: "The address goes on the envelope. / The body goes inside the letter.",
+        unusualNote: null
+      },
+      {
+        id: 23,
+        exercise: "EX4",
+        exerciseTitle: "Exercise 4 – Business Letters",
+        localNumber: 3,
+        before: "The ",
+        target: "CLOSE",
+        after: " goes at the top of the letter.",
+        answer: "W",
+        enExplanation: "The close (such as \"Sincerely\" or \"Best regards\") goes at the end/bottom of a letter, not at the top.",
+        viExplanation: "Lời chào kết thư (CLOSE, như \"Sincerely\") nằm ở cuối thư, không nằm ở đầu thư.",
+        correctedSentence: "The close goes at the bottom of the letter.",
+        unusualNote: null
+      },
+      {
+        id: 24,
+        exercise: "EX4",
+        exerciseTitle: "Exercise 4 – Business Letters",
+        localNumber: 4,
+        before: "A ",
+        target: "SALUTATION",
+        after: " is a way to greet someone.",
+        answer: "R",
+        enExplanation: "In letter writing, a salutation is the opening greeting such as \"Dear Ms. Taylor.\"",
+        viExplanation: "Trong văn bản/thư tín, \"SALUTATION\" chính là lời chào mở đầu (ví dụ: \"Dear Mr. Brown,\").",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 25,
+        exercise: "EX4",
+        exerciseTitle: "Exercise 4 – Business Letters",
+        localNumber: 5,
+        before: "When people put their ",
+        target: "SIGNATURE",
+        after: " on something, they write their name.",
+        answer: "R",
+        enExplanation: "A signature is a person's name written in their own distinctive way to show approval, identity, or agreement.",
+        viExplanation: "\"SIGNATURE\" là chữ ký—cách viết tên riêng của một người để xác nhận hoặc ký tên lên văn bản.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 26,
+        exercise: "EX4",
+        exerciseTitle: "Exercise 4 – Business Letters",
+        localNumber: 6,
+        before: "The ",
+        target: "SENDER",
+        after: " waits for a package to arrive.",
+        answer: "W",
+        enExplanation: "A sender is the person who sends a package or letter, not the recipient waiting for it to arrive.",
+        viExplanation: "\"SENDER\" là người gửi, không phải người chờ nhận hàng/bưu kiện (người nhận là recipient).",
+        correctedSentence: "The recipient waits for a package to arrive.",
+        unusualNote: "Key check: W because the sender sends items rather than waiting to receive them."
+      },
+
+      // EXERCISE 7: Business Growth (6 questions -> IDs 27 to 32)
+      {
+        id: 27,
+        exercise: "EX7",
+        exerciseTitle: "Exercise 7 – Business Growth",
+        localNumber: 1,
+        before: "If a business ",
+        target: "GOES FROM STRENGTH TO STRENGTH",
+        after: ", it is failing.",
+        answer: "W",
+        enExplanation: "\"Go from strength to strength\" means becoming more and more successful—the opposite of failing.",
+        viExplanation: "Cụm \"GOES FROM STRENGTH TO STRENGTH\" nghĩa là ngày càng phát triển mạnh mẽ và thành công, trái ngược hoàn toàn với việc làm ăn thất bại (failing).",
+        correctedSentence: "If a business goes from strength to strength, it is becoming more successful.",
+        unusualNote: null
+      },
+      {
+        id: 28,
+        exercise: "EX7",
+        exerciseTitle: "Exercise 7 – Business Growth",
+        localNumber: 2,
+        before: "Companies that ",
+        target: "MAINTAIN A FOOTHOLD",
+        after: " keep going in hard times.",
+        answer: "R",
+        enExplanation: "\"Maintain a foothold\" means keeping a secure position or presence in a market, helping a company survive difficult periods.",
+        viExplanation: "\"MAINTAIN A FOOTHOLD\" nghĩa là giữ vững vị thế hoặc chỗ đứng trên thị trường, giúp doanh nghiệp trụ vững qua giai đoạn khó khăn.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 29,
+        exercise: "EX7",
+        exerciseTitle: "Exercise 7 – Business Growth",
+        localNumber: 3,
+        before: "When a company ",
+        target: "EXPANDS",
+        after: ", it often looks for larger premises.",
+        answer: "R",
+        enExplanation: "When a business expands (grows in size or operations), it commonly needs bigger offices, stores, or facilities.",
+        viExplanation: "Khi doanh nghiệp mở rộng quy mô (EXPANDS), họ thường cần mặt bằng hoặc văn phòng lớn hơn.",
+        correctedSentence: null,
+        unusualNote: null
+      },
+      {
+        id: 30,
+        exercise: "EX7",
+        exerciseTitle: "Exercise 7 – Business Growth",
+        localNumber: 4,
+        before: "Companies often hire new staff when they face ",
+        target: "CLOSURE",
+        after: ".",
+        answer: "W",
+        enExplanation: "\"Closure\" means shutting down permanently; companies typically lay off staff or stop hiring—not hire new staff—when closing.",
+        viExplanation: "\"CLOSURE\" là việc đóng cửa/ngừng hoạt động; khi sắp đóng cửa, doanh nghiệp không tuyển thêm nhân viên mới.",
+        correctedSentence: "Companies often hire new staff when they expand / grow.",
+        unusualNote: null
+      },
+      {
+        id: 31,
+        exercise: "EX7",
+        exerciseTitle: "Exercise 7 – Business Growth",
+        localNumber: 5,
+        before: "The ",
+        target: "FOUNDING",
+        after: " of a business is the day the business closed.",
+        answer: "W",
+        enExplanation: "\"Founding\" means the establishment or starting of an organization—the opposite of closing down.",
+        viExplanation: "\"FOUNDING\" nghĩa là sự thành lập/khởi lập doanh nghiệp, không phải ngày đóng cửa.",
+        correctedSentence: "The founding of a business is the day the business was established.",
+        unusualNote: null
+      },
+      {
+        id: 32,
+        exercise: "EX7",
+        exerciseTitle: "Exercise 7 – Business Growth",
+        localNumber: 6,
+        before: "Businesses often ",
+        target: "IMPORT",
+        after: " products from other countries.",
+        answer: "R",
+        enExplanation: "\"Import\" means bringing goods or services into a country from abroad for sale or use.",
+        viExplanation: "\"IMPORT\" là nhập khẩu hàng hóa hoặc sản phẩm từ nước ngoài về.",
+        correctedSentence: null,
+        unusualNote: null
+      }
+    ];
+
+    const STORAGE_KEY = "office_english_part3_rw_state_v1";
+
+    /**
+     * Default state structure stored in localStorage.
+     */
+    function createDefaultState() {
+      return {
+        mode: "practice",          // 'practice' | 'test' | 'mistakes' | 'all-answers'
+        exercise: "ALL",           // 'ALL' | 'EX1' | 'EX3' | 'EX4' | 'EX7'
+        bookmarkedOnly: false,
+        practiceAnswers: {},       // { [questionId]: 'R' | 'W' }
+        mistakeIds: [],            // Array of questionIds answered wrong
+        bookmarks: [],             // Array of bookmarked questionIds
+        queue: QUESTIONS.map(q => q.id),
+        currentIndex: 0,
+        testAnswers: {},           // { [questionId]: 'R' | 'W' }
+        testSubmitted: false,
+        testResult: null,          // { score10, correctCount, totalCount, percent, durationSec, wrongIds, byExercise }
+        testStartTime: null
+      };
+    }
+
+    let state = loadState();
+    let testTimerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          practiceAnswers: parsed.practiceAnswers && typeof parsed.practiceAnswers === "object" ? parsed.practiceAnswers : {},
+          testAnswers: parsed.testAnswers && typeof parsed.testAnswers === "object" ? parsed.testAnswers : {},
+          mistakeIds: Array.isArray(parsed.mistakeIds) ? parsed.mistakeIds : [],
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+          queue: Array.isArray(parsed.queue) && parsed.queue.length > 0 ? parsed.queue : def.queue
+        };
+      } catch (err) {
+        console.warn("Could not load saved state, using fresh state:", err);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("Could not save state to localStorage:", err);
+      }
+    }
+
+    /**
+     * Non-blocking toast notification helper (never uses alert/confirm).
+     */
+    function showToast(message, tone = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toneMap = {
+        info: "bg-pastel-800 text-white border-pastel-700",
+        success: "bg-emerald-700 text-white border-emerald-600",
+        warning: "bg-amber-600 text-white border-amber-500",
+        danger: "bg-rose-700 text-white border-rose-600"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold fade-in ${toneMap[tone] || toneMap.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    function getQuestionById(id) {
+      return QUESTIONS.find(q => q.id === id);
+    }
+
+    /**
+     * Builds the active question list based on exercise filter, mode (mistakes), and bookmark filter.
+     */
+    function getFilteredQuestions() {
+      let list = QUESTIONS.slice();
+
+      if (state.exercise !== "ALL") {
+        list = list.filter(q => q.exercise === state.exercise);
+      }
+
+      if (state.mode === "mistakes") {
+        const mistakeSet = new Set(state.mistakeIds);
+        list = list.filter(q => mistakeSet.has(q.id));
+      }
+
+      if (state.bookmarkedOnly) {
+        const bmSet = new Set(state.bookmarks);
+        list = list.filter(q => bmSet.has(q.id));
+      }
+
+      // Preserve shuffled order when present in state.queue
+      const orderMap = new Map(state.queue.map((id, idx) => [id, idx]));
+      list.sort((a, b) => (orderMap.get(a.id) ?? a.id) - (orderMap.get(b.id) ?? b.id));
+      return list;
+    }
+
+    function formatSentenceHTML(q) {
+      const safeBefore = escapeHTML(q.before);
+      const safeTarget = escapeHTML(q.target);
+      const safeAfter = escapeHTML(q.after);
+      return `${safeBefore}<span class="underlined-target">${safeTarget}</span>${safeAfter}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDuration(sec) {
+      if (sec == null || Number.isNaN(sec)) return "—";
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    /**
+     * Updates top Dashboard metrics and progress bar.
+     */
+    function renderDashboard() {
+      const totalQuestions = QUESTIONS.length; // 32
+      const answeredIds = Object.keys(state.practiceAnswers).map(Number);
+      const answeredCount = answeredIds.length;
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      answeredIds.forEach(id => {
+        const q = getQuestionById(id);
+        if (q) {
+          if (state.practiceAnswers[id] === q.answer) {
+            correctCount += 1;
+          } else {
+            wrongCount += 1;
+          }
+        }
+      });
+
+      const currentScore10 = ((correctCount / totalQuestions) * 10).toFixed(2);
+      const completionPercent = Math.round((answeredCount / totalQuestions) * 100);
+
+      const statsEl = document.getElementById("dashboard-stats");
+      statsEl.innerHTML = `
+        <div class="bg-pastel-50/80 border border-pastel-200/80 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-pastel-700">Total Questions</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${totalQuestions}</div>
+        </div>
+        <div class="bg-pastel-50/80 border border-pastel-200/80 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-pastel-700">Attempted</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${answeredCount} <span class="text-xs font-semibold text-slate-500">/ ${totalQuestions}</span></div>
+        </div>
+        <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Correct (R/W)</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-800 mt-0.5">${correctCount}</div>
+        </div>
+        <div class="bg-rose-50/80 border border-rose-200/80 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Incorrect</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-rose-800 mt-0.5">${wrongCount}</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-800">Current Score</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-pastel-700 mt-0.5">${currentScore10} <span class="text-xs font-semibold text-slate-500">/ 10</span></div>
+        </div>
+        <div class="bg-pastel-50/80 border border-pastel-200/80 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-pastel-700">Progress</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${completionPercent}%</div>
+        </div>
+      `;
+
+      document.getElementById("progress-label").textContent =
+        `Practice Completion: ${answeredCount} of ${totalQuestions} questions answered (${correctCount} correct, ${wrongCount} wrong)`;
+      document.getElementById("progress-percent").textContent = `${completionPercent}%`;
+      document.getElementById("progress-bar-fill").style.width = `${completionPercent}%`;
+
+      // Update badges & active button styles
+      document.getElementById("mistakes-badge").textContent = String(state.mistakeIds.length);
+      document.getElementById("bookmark-filter-label").textContent = `Bookmarks (${state.bookmarks.length})`;
+
+      const bmBtn = document.getElementById("btn-bookmarked-filter");
+      if (state.bookmarkedOnly) {
+        bmBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 transition cursor-pointer";
+      } else {
+        bmBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-pastel-50 text-slate-700 border border-pastel-200 transition cursor-pointer";
+      }
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const isActive = btn.dataset.mode === state.mode;
+        btn.className = isActive
+          ? "mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pastel-600 text-white shadow-sm transition cursor-pointer inline-flex items-center gap-2"
+          : "mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-pastel-50 hover:bg-pastel-100 text-pastel-800 border border-pastel-200 transition cursor-pointer inline-flex items-center gap-2";
+      });
+
+      document.querySelectorAll(".ex-btn").forEach(btn => {
+        const isActive = btn.dataset.ex === state.exercise;
+        btn.className = isActive
+          ? "ex-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-pastel-700 text-white shadow-xs transition cursor-pointer"
+          : "ex-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-pastel-50 text-slate-700 border border-pastel-200 transition cursor-pointer";
+      });
+    }
+
+    /**
+     * Renders the active workspace view based on current mode.
+     */
+    function renderWorkspace() {
+      stopTestTimer();
+      renderDashboard();
+      const workspace = document.getElementById("workspace");
+      workspace.classList.remove("fade-in");
+      void workspace.offsetWidth;
+      workspace.classList.add("fade-in");
+
+      if (state.mode === "practice" || state.mode === "mistakes") {
+        renderSingleQuestionMode(workspace);
+      } else if (state.mode === "test") {
+        if (state.testSubmitted && state.testResult) {
+          renderTestResultPage(workspace);
+        } else {
+          renderTestFormMode(workspace);
+        }
+      } else if (state.mode === "all-answers") {
+        renderAllAnswersSheet(workspace);
+      }
+    }
+
+    /**
+     * MODE 1 & MODE 3: Single-question interactive Practice / Review Mistakes view.
+     * Never reveals answer/explanation before user selects R or W.
+     */
+    function renderSingleQuestionMode(container) {
+      const items = getFilteredQuestions();
+
+      if (items.length === 0) {
+        const isMistakes = state.mode === "mistakes";
+        const isBookmarks = state.bookmarkedOnly;
+        let title = "No questions match your current filter.";
+        let desc = "Try switching back to All Exercises or clearing the bookmark filter.";
+        if (isMistakes && !isBookmarks) {
+          title = "No wrong answers to review right now!";
+          desc = state.exercise === "ALL"
+            ? "You haven't missed any questions yet—or you've already cleared your mistakes list."
+            : "No mistakes recorded for this selected exercise scope.";
+        } else if (isBookmarks) {
+          title = "No bookmarked questions in this view.";
+          desc = "Click the bookmark icon on any question card to save it for later revision.";
+        }
+
+        container.innerHTML = `
+          <div class="bg-white border border-pastel-200 rounded-2xl p-8 sm:p-12 text-center shadow-sm">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-pastel-100 text-pastel-600 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">${escapeHTML(title)}</h2>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">${escapeHTML(desc)}</p>
+            <div class="flex flex-wrap justify-center gap-3 mt-6">
+              <button type="button" onclick="setMode('practice'); setExercise('ALL');" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-pastel-600 hover:bg-pastel-700 text-white transition cursor-pointer">
+                Go to All 32 Questions
+              </button>
+              ${isMistakes && state.mistakeIds.length > 0 ? `
+                <button type="button" onclick="clearMistakesList()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                  Clear Mistakes List
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.currentIndex >= items.length) {
+        state.currentIndex = 0;
+      }
+      if (state.currentIndex < 0) {
+        state.currentIndex = 0;
+      }
+
+      const q = items[state.currentIndex];
+      const userChoice = state.practiceAnswers[q.id] || null;
+      const isAnswered = userChoice === "R" || userChoice === "W";
+      const isCorrect = isAnswered && userChoice === q.answer;
+      const isBookmarked = state.bookmarks.includes(q.id);
+
+      container.innerHTML = `
+        <div class="bg-white border border-pastel-200 rounded-2xl shadow-sm overflow-hidden">
+          <!-- Card Header -->
+          <div class="bg-pastel-50/90 border-b border-pastel-200/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-pastel-600 text-white text-xs font-extrabold">
+                Question #${q.id} / 32
+              </span>
+              <span class="px-3 py-1 rounded-lg bg-white text-pastel-800 border border-pastel-200 text-xs font-bold">
+                ${escapeHTML(q.exerciseTitle)} • Item ${q.localNumber}
+              </span>
+              ${state.mode === "mistakes" ? `
+                <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">
+                  Mistake Review
+                </span>
+              ` : ""}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">
+                Card ${state.currentIndex + 1} of ${items.length}
+              </span>
+              <button
+                type="button"
+                onclick="toggleBookmark(${q.id})"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  isBookmarked
+                    ? "bg-amber-100 text-amber-900 border-amber-300"
+                    : "bg-white hover:bg-pastel-100 text-slate-600 border-pastel-200"
+                }"
+                title="Bookmark question"
+              >
+                <svg class="w-4 h-4 ${isBookmarked ? "fill-amber-500 text-amber-600" : ""}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>${isBookmarked ? "Bookmarked" : "Bookmark"}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sentence Body -->
+          <div class="p-5 sm:p-8">
+            <p class="text-xs sm:text-sm font-semibold text-pastel-700 mb-3">
+              Is the underlined word or phrase used correctly (<strong>R</strong>) or incorrectly (<strong>W</strong>)?
+            </p>
+
+            <div class="bg-pastel-50/50 border border-pastel-200/90 rounded-2xl p-5 sm:p-7 mb-6">
+              <p class="text-lg sm:text-2xl font-medium text-slate-900 leading-relaxed">
+                ${formatSentenceHTML(q)}
+              </p>
+            </div>
+
+            <!-- R / W Choice Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+              <button
+                type="button"
+                onclick="submitPracticeAnswer(${q.id}, 'R')"
+                class="group flex items-center justify-between p-4 rounded-2xl border-2 text-left transition cursor-pointer ${
+                  userChoice === "R"
+                    ? (q.answer === "R"
+                        ? "border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm"
+                        : "border-rose-500 bg-rose-50 text-rose-950 shadow-sm")
+                    : "border-pastel-200 bg-white hover:border-pastel-400 hover:bg-pastel-50/60 text-slate-800"
+                }"
+              >
+                <div>
+                  <div class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-pastel-100 text-pastel-800 flex items-center justify-center text-sm font-extrabold">R</span>
+                    <span>Right (Correct)</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">The underlined part fits naturally and accurately.</p>
+                </div>
+                <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-lg ${userChoice === "R" ? "bg-white/80" : "bg-pastel-50 text-pastel-700"}">
+                  Select R
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onclick="submitPracticeAnswer(${q.id}, 'W')"
+                class="group flex items-center justify-between p-4 rounded-2xl border-2 text-left transition cursor-pointer ${
+                  userChoice === "W"
+                    ? (q.answer === "W"
+                        ? "border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm"
+                        : "border-rose-500 bg-rose-50 text-rose-950 shadow-sm")
+                    : "border-pastel-200 bg-white hover:border-pastel-400 hover:bg-pastel-50/60 text-slate-800"
+                }"
+              >
+                <div>
+                  <div class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-pastel-100 text-pastel-800 flex items-center justify-center text-sm font-extrabold">W</span>
+                    <span>Wrong (Incorrect)</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">The underlined part is misused or unnatural here.</p>
+                </div>
+                <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-lg ${userChoice === "W" ? "bg-white/80" : "bg-pastel-50 text-pastel-700"}">
+                  Select W
+                </span>
+              </button>
+            </div>
+
+            <!-- Feedback Panel (Strictly hidden until user answers) -->
+            ${isAnswered ? renderExplanationBox(q, userChoice, isCorrect) : `
+              <div class="rounded-2xl border border-dashed border-pastel-300 bg-pastel-50/40 p-4 text-center text-xs sm:text-sm text-slate-600">
+                Choose <strong>R</strong> or <strong>W</strong> above to reveal the answer key, B1–B2 English explanation, and Vietnamese explanation.
+              </div>
+            `}
+
+            <!-- Previous / Next Navigation Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-6 pt-5 border-t border-pastel-100">
+              <button
+                type="button"
+                onclick="navigateQuestion(-1)"
+                ${state.currentIndex === 0 ? "disabled" : ""}
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition ${
+                  state.currentIndex === 0
+                    ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
+                    : "border-pastel-200 bg-white hover:bg-pastel-50 text-pastel-800 cursor-pointer"
+                }"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Previous</span>
+              </button>
+
+              ${state.mode === "mistakes" ? `
+                <button
+                  type="button"
+                  onclick="clearMistakesList()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+                >
+                  Clear Mistakes List
+                </button>
+              ` : ""}
+
+              <button
+                type="button"
+                onclick="navigateQuestion(1)"
+                ${state.currentIndex >= items.length - 1 ? "disabled" : ""}
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition ${
+                  state.currentIndex >= items.length - 1
+                    ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                    : "bg-pastel-600 hover:bg-pastel-700 text-white shadow-xs cursor-pointer"
+                }"
+              >
+                <span>Next</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders detailed explanation block for a question.
+     */
+    function renderExplanationBox(q, userChoice, isCorrect) {
+      const statusBadge = isCorrect
+        ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold uppercase">Correct</span>`
+        : `<span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase">Incorrect</span>`;
+
+      const answerMeaning = q.answer === "R" ? "Right (Correct)" : "Wrong (Incorrect)";
+
+      return `
+        <div class="rounded-2xl border p-5 space-y-3.5 fade-in ${
+          isCorrect ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/70 border-rose-200"
+        }">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              ${statusBadge}
+              <span class="text-sm font-bold text-slate-900">
+                Official Key: <span class="text-pastel-800 underline">${q.answer} — ${answerMeaning}</span>
+              </span>
+            </div>
+            ${userChoice ? `<span class="text-xs font-semibold text-slate-600">Your choice: <strong>${userChoice}</strong></span>` : ""}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-white/90 rounded-xl p-3.5 border border-pastel-200/70">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-pastel-700 mb-1">English Explanation (B1–B2)</div>
+              <p class="text-sm text-slate-800 leading-relaxed">${escapeHTML(q.enExplanation)}</p>
+            </div>
+            <div class="bg-white/90 rounded-xl p-3.5 border border-pastel-200/70">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-pastel-700 mb-1">Giải thích tiếng Việt</div>
+              <p class="text-sm text-slate-800 leading-relaxed">${escapeHTML(q.viExplanation)}</p>
+            </div>
+          </div>
+
+          ${q.answer === "W" && q.correctedSentence ? `
+            <div class="bg-white rounded-xl p-3.5 border border-emerald-300/80">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Corrected Sentence (Câu sửa đúng)</div>
+              <p class="text-sm sm:text-base font-semibold text-emerald-950">${escapeHTML(q.correctedSentence)}</p>
+            </div>
+          ` : ""}
+
+          ${q.unusualNote ? `
+            <div class="bg-amber-50 rounded-xl p-3 border border-amber-200 text-xs text-amber-900">
+              <strong>Source Note:</strong> ${escapeHTML(q.unusualNote)}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    /**
+     * Handles selecting R or W in Practice / Review Mistakes mode.
+     */
+    function submitPracticeAnswer(questionId, choice) {
+      const q = getQuestionById(questionId);
+      if (!q) return;
+
+      state.practiceAnswers[questionId] = choice;
+
+      if (choice === q.answer) {
+        // Remove from mistakes if answered correctly
+        state.mistakeIds = state.mistakeIds.filter(id => id !== questionId);
+        showToast(`Question #${q.id}: Correct! (${q.answer})`, "success");
+      } else {
+        if (!state.mistakeIds.includes(questionId)) {
+          state.mistakeIds.push(questionId);
+        }
+        showToast(`Question #${q.id}: Incorrect. Key is ${q.answer}.`, "danger");
+      }
+
+      saveState();
+      renderDashboard();
+      renderSingleQuestionMode(document.getElementById("workspace"));
+    }
+
+    function navigateQuestion(delta) {
+      const items = getFilteredQuestions();
+      const nextIdx = state.currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < items.length) {
+        state.currentIndex = nextIdx;
+        saveState();
+        renderSingleQuestionMode(document.getElementById("workspace"));
+      }
+    }
+
+    /**
+     * MODE 2: Test Mode — displays all questions in current scope without answers/explanations
+     * until the learner clicks "Submit Test".
+     */
+    function renderTestFormMode(container) {
+      const items = getFilteredQuestions();
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-pastel-200 rounded-2xl p-8 text-center shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900">No questions available in this filter for Test Mode.</h2>
+            <button type="button" onclick="setExercise('ALL')" class="mt-4 px-4 py-2 rounded-xl text-sm font-bold bg-pastel-600 text-white cursor-pointer">
+              Show All 32 Questions
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.testStartTime) {
+        state.testStartTime = Date.now();
+        saveState();
+      }
+
+      const answeredInTest = items.filter(q => state.testAnswers[q.id] === "R" || state.testAnswers[q.id] === "W").length;
+
+      container.innerHTML = `
+        <div class="bg-white border border-pastel-200 rounded-2xl shadow-sm p-4 sm:p-6 mb-5 sticky top-2 z-20 backdrop-blur bg-white/95">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                Test Mode — ${state.exercise === "ALL" ? "Full Assessment" : escapeHTML(items[0].exerciseTitle)}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Answers &amp; explanations stay hidden until you submit. Answered: <strong id="test-answered-count">${answeredInTest}</strong> / ${items.length}
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-3.5 py-2 rounded-xl bg-pastel-100 text-pastel-900 text-xs sm:text-sm font-extrabold border border-pastel-200">
+                Timer: <span id="test-timer-display">${formatDuration(getElapsedTestSeconds())}</span>
+              </div>
+              <button
+                type="button"
+                onclick="submitTest()"
+                class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-pastel-600 hover:bg-pastel-700 text-white shadow-sm transition cursor-pointer"
+              >
+                Submit Test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${items.map((q, idx) => {
+            const picked = state.testAnswers[q.id] || null;
+            return `
+              <div class="bg-white border border-pastel-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-pastel-100 text-pastel-800 text-xs font-extrabold">
+                      #${q.id} (Q${idx + 1})
+                    </span>
+                    <span class="text-xs font-semibold text-slate-500">${escapeHTML(q.exerciseTitle)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="toggleBookmark(${q.id})"
+                    class="text-xs font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                      state.bookmarks.includes(q.id)
+                        ? "bg-amber-100 text-amber-900 border-amber-300"
+                        : "bg-pastel-50 text-slate-600 border-pastel-200 hover:bg-pastel-100"
+                    }"
+                  >
+                    ${state.bookmarks.includes(q.id) ? "★ Bookmarked" : "☆ Bookmark"}
+                  </button>
+                </div>
+
+                <p class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-4">
+                  ${formatSentenceHTML(q)}
+                </p>
+
+                <div class="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onclick="selectTestAnswer(${q.id}, 'R')"
+                    class="px-5 py-2.5 rounded-xl text-sm font-extrabold border-2 transition cursor-pointer ${
+                      picked === "R"
+                        ? "border-pastel-600 bg-pastel-600 text-white"
+                        : "border-pastel-200 bg-pastel-50/60 hover:bg-pastel-100 text-slate-800"
+                    }"
+                  >
+                    R — Right
+                  </button>
+                  <button
+                    type="button"
+                    onclick="selectTestAnswer(${q.id}, 'W')"
+                    class="px-5 py-2.5 rounded-xl text-sm font-extrabold border-2 transition cursor-pointer ${
+                      picked === "W"
+                        ? "border-pastel-600 bg-pastel-600 text-white"
+                        : "border-pastel-200 bg-pastel-50/60 hover:bg-pastel-100 text-slate-800"
+                    }"
+                  >
+                    W — Wrong
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button
+            type="button"
+            onclick="submitTest()"
+            class="px-6 py-3 rounded-xl text-sm font-extrabold bg-pastel-600 hover:bg-pastel-700 text-white shadow-sm transition cursor-pointer"
+          >
+            Submit Test
+          </button>
+        </div>
+      `;
+
+      startTestTimer();
+    }
+
+    function getElapsedTestSeconds() {
+      if (!state.testStartTime) return 0;
+      return Math.max(0, Math.floor((Date.now() - state.testStartTime) / 1000));
+    }
+
+    function startTestTimer() {
+      stopTestTimer();
+      testTimerInterval = setInterval(() => {
+        const el = document.getElementById("test-timer-display");
+        if (el) {
+          el.textContent = formatDuration(getElapsedTestSeconds());
+        }
+      }, 1000);
+    }
+
+    function stopTestTimer() {
+      if (testTimerInterval) {
+        clearInterval(testTimerInterval);
+        testTimerInterval = null;
+      }
+    }
+
+    function selectTestAnswer(questionId, choice) {
+      state.testAnswers[questionId] = choice;
+      saveState();
+      renderTestFormMode(document.getElementById("workspace"));
+    }
+
+    /**
+     * Scores submitted test.
+     * Uses 32-question baseline for score out of 10: (correctCount / 32) * 10 rounded to 2 decimals.
+     */
+    function submitTest() {
+      const items = getFilteredQuestions();
+      const durationSec = getElapsedTestSeconds();
+      stopTestTimer();
+
+      let correctCount = 0;
+      const wrongIds = [];
+      const exBreakdown = {
+        EX1: { label: "Exercise 1: Office Furniture", correct: 0, total: 0 },
+        EX3: { label: "Exercise 3: Visitors & Introductions", correct: 0, total: 0 },
+        EX4: { label: "Exercise 4: Business Letters", correct: 0, total: 0 },
+        EX7: { label: "Exercise 7: Business Growth", correct: 0, total: 0 }
+      };
+
+      items.forEach(q => {
+        const userAns = state.testAnswers[q.id] || null;
+        if (exBreakdown[q.exercise]) {
+          exBreakdown[q.exercise].total += 1;
+        }
+        // Sync into practiceAnswers & mistakes tracking
+        if (userAns) {
+          state.practiceAnswers[q.id] = userAns;
+        }
+        if (userAns === q.answer) {
+          correctCount += 1;
+          if (exBreakdown[q.exercise]) {
+            exBreakdown[q.exercise].correct += 1;
+          }
+          state.mistakeIds = state.mistakeIds.filter(id => id !== q.id);
+        } else {
+          wrongIds.push(q.id);
+          if (!state.mistakeIds.includes(q.id)) {
+            state.mistakeIds.push(q.id);
+          }
+        }
+      });
+
+      const totalQuestions = QUESTIONS.length; // 32
+      const scoreOutOf10 = ((correctCount / totalQuestions) * 10).toFixed(2);
+      const percentOfScope = items.length > 0 ? Math.round((correctCount / items.length) * 100) : 0;
+
+      state.testSubmitted = true;
+      state.testResult = {
+        scoreOutOf10,
+        correctCount,
+        scopeTotal: items.length,
+        totalQuestions,
+        percentOfScope,
+        durationSec,
+        wrongIds,
+        exBreakdown
+      };
+      saveState();
+      renderDashboard();
+      renderTestResultPage(document.getElementById("workspace"));
+      showToast(`Test submitted! Score: ${scoreOutOf10} / 10`, "info");
+    }
+
+    /**
+     * Renders Result Page with score out of 10, X / 32, percentage, timer,
+     * per-exercise breakdown, wrong questions list, explanations, and action buttons.
+     */
+    function renderTestResultPage(container) {
+      const res = state.testResult;
+      if (!res) return;
+
+      const wrongQuestions = res.wrongIds.map(id => getQuestionById(id)).filter(Boolean);
+      const exRows = Object.values(res.exBreakdown).filter(row => row.total > 0);
+
+      container.innerHTML = `
+        <div class="bg-white border border-pastel-200 rounded-2xl shadow-sm p-5 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-pastel-100 pb-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-pastel-700">Assessment Results</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Test Performance Summary</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="retryWrongAnswers()"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+              >
+                Retry Wrong Answers (${wrongQuestions.length})
+              </button>
+              <button
+                type="button"
+                onclick="retakeTestAll()"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-pastel-600 hover:bg-pastel-700 text-white transition cursor-pointer"
+              >
+                Retake All
+              </button>
+              <button
+                type="button"
+                onclick="setMode('all-answers')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-pastel-50 hover:bg-pastel-100 text-pastel-800 border border-pastel-200 transition cursor-pointer"
+              >
+                Review All Answers
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Metrics -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-pastel-50 border border-pastel-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase text-pastel-700">Score (Scale of 10)</div>
+              <div class="text-3xl font-extrabold text-pastel-800 mt-1">${res.scoreOutOf10}<span class="text-base font-semibold text-slate-500"> / 10</span></div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase text-emerald-700">Correct / 32</div>
+              <div class="text-3xl font-extrabold text-emerald-800 mt-1">${res.correctCount}<span class="text-base font-semibold text-slate-500"> / 32</span></div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase text-sky-800">Accuracy Percentage</div>
+              <div class="text-3xl font-extrabold text-slate-900 mt-1">${res.percentOfScope}%</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">(${res.correctCount} of ${res.scopeTotal} tested)</div>
+            </div>
+            <div class="bg-pastel-50 border border-pastel-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase text-pastel-700">Completion Time</div>
+              <div class="text-3xl font-extrabold text-slate-900 mt-1">${formatDuration(res.durationSec)}</div>
+            </div>
+          </div>
+
+          <!-- Per-Exercise Analysis -->
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">Exercise Breakdown</h3>
+            <div class="overflow-x-auto border border-pastel-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-pastel-50 text-pastel-900 text-xs uppercase">
+                  <tr>
+                    <th class="py-3 px-4 font-bold">Exercise</th>
+                    <th class="py-3 px-4 font-bold">Correct</th>
+                    <th class="py-3 px-4 font-bold">Accuracy</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-pastel-100">
+                  ${exRows.map(row => {
+                    const pct = row.total > 0 ? Math.round((row.correct / row.total) * 100) : 0;
+                    return `
+                      <tr>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${escapeHTML(row.label)}</td>
+                        <td class="py-3 px-4 font-bold text-pastel-800">${row.correct} / ${row.total}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-700">${pct}%</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Wrong Answers List with Explanations -->
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">
+              Incorrect Questions (${wrongQuestions.length})
+            </h3>
+            ${wrongQuestions.length === 0 ? `
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-emerald-900 text-sm font-semibold">
+                Excellent work! You got every question in this test attempt right.
+              </div>
+            ` : `
+              <div class="space-y-4">
+                ${wrongQuestions.map(q => {
+                  const userAns = state.testAnswers[q.id] || "Unanswered";
+                  return `
+                    <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-4 sm:p-5 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800">
+                          Question #${q.id} • ${escapeHTML(q.exerciseTitle)}
+                        </span>
+                        <span class="text-xs font-bold text-slate-700">
+                          Your Answer: <span class="text-rose-700">${userAns}</span> | Correct Key: <span class="text-emerald-700">${q.answer}</span>
+                        </span>
+                      </div>
+                      <p class="text-base sm:text-lg font-medium text-slate-900">${formatSentenceHTML(q)}</p>
+                      ${renderExplanationBox(q, userAns, false)}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * MODE 4: Full Study Sheet displaying all questions and answers for quick revision.
+     */
+    function renderAllAnswersSheet(container) {
+      const items = getFilteredQuestions();
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-pastel-200 rounded-2xl p-8 text-center shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900">No questions match this filter.</h2>
+            <button type="button" onclick="setExercise('ALL')" class="mt-4 px-4 py-2 rounded-xl text-sm font-bold bg-pastel-600 text-white cursor-pointer">
+              Reset Exercise Filter
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white border border-pastel-200 rounded-2xl shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-pastel-100">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Complete Answer Key &amp; Study Sheet</h2>
+              <p class="text-xs sm:text-sm text-slate-600">Showing ${items.length} question(s) with R/W keys, B1–B2 English &amp; Vietnamese explanations.</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${items.map(q => {
+              const isBm = state.bookmarks.includes(q.id);
+              return `
+                <article class="rounded-2xl border border-pastel-200 bg-pastel-50/30 p-4 sm:p-5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-pastel-600 text-white text-xs font-extrabold">#${q.id}</span>
+                      <span class="text-xs font-bold text-pastel-800">${escapeHTML(q.exerciseTitle)} • Item ${q.localNumber}</span>
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                        q.answer === "R" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+                      }">
+                        Key: ${q.answer} (${q.answer === "R" ? "Right" : "Wrong"})
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="toggleBookmark(${q.id})"
+                      class="text-xs font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                        isBm ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-white text-slate-600 border-pastel-200"
+                      }"
+                    >
+                      ${isBm ? "★ Bookmarked" : "☆ Bookmark"}
+                    </button>
+                  </div>
+
+                  <p class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+                    ${formatSentenceHTML(q)}
+                  </p>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <div class="bg-white rounded-xl p-3 border border-pastel-200/80">
+                      <div class="text-[11px] font-extrabold uppercase text-pastel-700 mb-0.5">English Explanation</div>
+                      <p class="text-slate-800">${escapeHTML(q.enExplanation)}</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-pastel-200/80">
+                      <div class="text-[11px] font-extrabold uppercase text-pastel-700 mb-0.5">Giải thích tiếng Việt</div>
+                      <p class="text-slate-800">${escapeHTML(q.viExplanation)}</p>
+                    </div>
+                  </div>
+
+                  ${q.answer === "W" && q.correctedSentence ? `
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-sm">
+                      <strong class="text-emerald-800">Corrected:</strong> <span class="font-semibold text-emerald-950">${escapeHTML(q.correctedSentence)}</span>
+                    </div>
+                  ` : ""}
+
+                  ${q.unusualNote ? `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs text-amber-900">
+                      <strong>Note:</strong> ${escapeHTML(q.unusualNote)}
+                    </div>
+                  ` : ""}
+                </article>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * State transition helpers
+     */
+    function setMode(newMode) {
+      state.mode = newMode;
+      state.currentIndex = 0;
+      if (newMode === "test" && !state.testSubmitted) {
+        if (!state.testStartTime) {
+          state.testStartTime = Date.now();
+        }
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    function setExercise(exCode) {
+      state.exercise = exCode;
+      state.currentIndex = 0;
+      if (state.mode === "test") {
+        state.testSubmitted = false;
+        state.testResult = null;
+        state.testStartTime = Date.now();
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    function toggleBookmarkedOnly() {
+      state.bookmarkedOnly = !state.bookmarkedOnly;
+      state.currentIndex = 0;
+      saveState();
+      renderWorkspace();
+    }
+
+    function toggleBookmark(questionId) {
+      const idx = state.bookmarks.indexOf(questionId);
+      if (idx >= 0) {
+        state.bookmarks.splice(idx, 1);
+        showToast(`Removed bookmark on Question #${questionId}`, "info");
+      } else {
+        state.bookmarks.push(questionId);
+        showToast(`Bookmarked Question #${questionId}`, "info");
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    /**
+     * Fisher-Yates shuffle guaranteeing all 32 questions appear once with no duplicates/omissions.
+     */
+    function shuffleCurrentQueue() {
+      const arr = QUESTIONS.map(q => q.id);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.queue = arr;
+      state.currentIndex = 0;
+      saveState();
+      renderWorkspace();
+      showToast("Shuffled all 32 questions without duplicates.", "success");
+    }
+
+    function clearMistakesList() {
+      state.mistakeIds = [];
+      state.currentIndex = 0;
+      saveState();
+      renderWorkspace();
+      showToast("Mistakes list cleared.", "info");
+    }
+
+    function retryWrongAnswers() {
+      if (!state.testResult || state.testResult.wrongIds.length === 0) {
+        showToast("No wrong answers to retry!", "info");
+        return;
+      }
+      state.mode = "mistakes";
+      state.exercise = "ALL";
+      state.bookmarkedOnly = false;
+      state.currentIndex = 0;
+      saveState();
+      renderWorkspace();
+    }
+
+    function retakeTestAll() {
+      state.testAnswers = {};
+      state.testSubmitted = false;
+      state.testResult = null;
+      state.testStartTime = Date.now();
+      state.mode = "test";
+      saveState();
+      renderWorkspace();
+      showToast("Started a fresh test attempt.", "info");
+    }
+
+    /**
+     * Resets progress for active exercise scope or all 32 questions.
+     */
+    function confirmResetScope() {
+      if (state.exercise === "ALL") {
+        const fresh = createDefaultState();
+        state = fresh;
+        saveState();
+        renderWorkspace();
+        showToast("All progress across all 32 questions has been reset.", "warning");
+      } else {
+        const scopeQuestions = QUESTIONS.filter(q => q.exercise === state.exercise);
+        const scopeIds = new Set(scopeQuestions.map(q => q.id));
+        scopeIds.forEach(id => {
+          delete state.practiceAnswers[id];
+          delete state.testAnswers[id];
+        });
+        state.mistakeIds = state.mistakeIds.filter(id => !scopeIds.has(id));
+        state.currentIndex = 0;
+        state.testSubmitted = false;
+        state.testResult = null;
+        saveState();
+        renderWorkspace();
+        showToast(`Reset progress for ${scopeQuestions[0]?.exerciseTitle || state.exercise}.`, "warning");
+      }
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {
+            showToast("Fullscreen is not available in this embedded frame.", "info");
+          });
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      } catch (err) {
+        showToast("Fullscreen toggle is restricted in this browser view.", "info");
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      const label = document.getElementById("fullscreen-label");
+      if (label) {
+        label.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+      }
+    });
+
+    // Initial render on DOM ready
+    document.addEventListener("DOMContentLoaded", () => {
+      renderWorkspace();
+    });
+  </script>
+</body>
+</html>
